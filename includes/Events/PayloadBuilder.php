@@ -66,6 +66,8 @@ final class PayloadBuilder {
 			'events'        => $this->resolve_events( $queue, $active_ids ),
 			'consent'       => $this->consent_manager->get_state(),
 			'consentClient' => $client_gating,
+			'consentSource' => $this->consent_manager->client_source(),
+			'consentNeeded' => $this->consent_manager->requires_consent(),
 			'categories'    => $client_gating ? $this->consent_manager->get_pixel_categories() : [],
 			'custom_events' => $this->resolve_custom_events( $active_ids ),
 			'auto_events'   => $this->resolve_auto_events( $active_ids ),

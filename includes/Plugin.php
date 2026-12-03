@@ -16,6 +16,7 @@ use LightweightPlugins\Pixel\Compliance\LduMode;
 use LightweightPlugins\Pixel\Barion\GatewayPixel as BarionGatewayPixel;
 use LightweightPlugins\Pixel\Compliance\MedicalMode;
 use LightweightPlugins\Pixel\Consent\GoogleTagBeforeConsent;
+use LightweightPlugins\Pixel\Consent\WpConsentApi;
 use LightweightPlugins\Pixel\Consent\Manager as ConsentManager;
 use LightweightPlugins\Pixel\CustomEvents\EventCache as CustomEventCache;
 use LightweightPlugins\Pixel\CustomEvents\MetaBoxes as CustomEventMetaBoxes;
@@ -95,6 +96,7 @@ final class Plugin {
 		DispatchQueue::register();
 		MedicalMode::register();
 		GoogleTagBeforeConsent::register();
+		WpConsentApi::register();
 		LduMode::register();
 		BarionGatewayPixel::register( $this->pixel_manager );
 		// REST requests are not is_admin(): register the admin routes always.

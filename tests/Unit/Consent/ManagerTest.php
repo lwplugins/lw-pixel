@@ -9,8 +9,10 @@ declare(strict_types=1);
 
 namespace LightweightPlugins\Pixel\Tests\Unit\Consent;
 
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use LightweightPlugins\Pixel\Consent\Manager;
+use LightweightPlugins\Pixel\Consent\Source;
 use LightweightPlugins\Pixel\Options;
 use LightweightPlugins\Pixel\Tests\Unit\MonkeyTestCase;
 
@@ -37,6 +39,7 @@ final class ManagerTest extends MonkeyTestCase {
 
 	public function test_client_gating_off_without_a_consent_plugin(): void {
 		Functions\when( 'has_filter' )->justReturn( false );
+		$this->options( array() );
 
 		$this->assertFalse( ( new Manager() )->has_client_gating() );
 	}
@@ -91,5 +94,63 @@ final class ManagerTest extends MonkeyTestCase {
 
 		$this->assertSame( 'marketing', $map['chatgpt'] );
 		$this->assertSame( 'analytics', $map['tiktok'], 'An explicit saved category wins.' );
+	}
+
+	/**
+	 * Without any consent tool, pixels fire unless "Track only with consent"
+	 * is on (#38).
+	 */
+	public function test_no_consent_tool_allows_by_default(): void {
+		Functions\when( 'has_filter' )->justReturn( false );
+		$this->options( array( 'consent_required' => false ) );
+
+		$manager = new Manager();
+
+		$this->assertTrue( $manager->is_category_allowed( 'marketing' ) );
+		$this->assertFalse( $manager->has_client_gating() );
+		$this->assertSame( '', $manager->client_source() );
+	}
+
+	public function test_no_consent_tool_with_consent_required_blocks_and_gates_in_the_browser(): void {
+		Functions\when( 'has_filter' )->justReturn( false );
+		$this->options( array( 'consent_required' => true ) );
+
+		$manager = new Manager();
+
+		$this->assertFalse( $manager->is_category_allowed( 'marketing' ) );
+		$this->assertFalse( $manager->is_category_allowed( 'analytics' ) );
+		$this->assertTrue( $manager->is_category_allowed( 'necessary' ) );
+		$this->assertTrue( $manager->has_client_gating(), 'Cache-safe: the browser gates, the HTML is the same for everyone.' );
+		$this->assertSame( 'deny', $manager->client_source() );
+	}
+
+	public function test_wp_consent_api_gates_in_the_browser(): void {
+		Functions\when( 'has_filter' )->justReturn( false );
+		Filters\expectApplied( 'lw_pixel_consent_source' )->andReturn( Source::WP_CONSENT_API );
+		$this->options( array( 'consent_required' => false ) );
+
+		$manager = new Manager();
+
+		$this->assertTrue( $manager->has_client_gating() );
+		$this->assertSame( 'wp-consent-api', $manager->client_source() );
+	}
+
+	public function test_lw_cookie_wins_over_consent_required(): void {
+		Functions\when( 'has_filter' )->justReturn( 10 );
+		$this->options( array( 'consent_required' => true ) );
+
+		$this->assertSame( 'lw-cookie', ( new Manager() )->client_source() );
+	}
+
+	/**
+	 * Stub the saved options.
+	 *
+	 * @param array<string, mixed> $saved Saved options.
+	 */
+	private function options( array $saved ): void {
+		Functions\when( 'wp_parse_args' )->alias(
+			static fn ( $args, $defaults = array() ) => array_merge( (array) $defaults, (array) $args )
+		);
+		Functions\when( 'get_option' )->justReturn( $saved );
 	}
 }

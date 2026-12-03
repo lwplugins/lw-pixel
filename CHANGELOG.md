@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.5.6] - 2026-12-03
+
+### Added
+- Consent works with cookie banners that support the WP Consent API, not only LW Cookie: pixels and server-side events follow the consent the banner reports, also on cached pages. Before, without LW Cookie every pixel fired for every visitor (#38).
+- Consent tab: **Track only with consent**. Without LW Cookie or a WP Consent API banner, pixels in a consent category do not load at all. Off by default, so sites without a consent banner keep tracking (#38).
+
 ## [1.5.5] - 2026-11-26
 
 ### Added

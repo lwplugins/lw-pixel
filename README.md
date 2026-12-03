@@ -19,7 +19,7 @@ Loads tracking pixels from the major ad networks and dispatches the standard eco
 - **WooCommerce** — `contents_viewed`, `items_added`, `checkout_started`, `order_created` (once per order; amounts in ISO 4217 minor units)
 - **Leads and signups** — form submissions as `lead_created`, new accounts as `registration_completed`; page views as `page_viewed`
 - **Custom events** — your own events as `custom` with a valid `custom_event_name`
-- **Consent** — marketing category via LW Cookie, for the pixel and the server-side events
+- **Consent** — consent categories via LW Cookie or any cookie banner that supports the WP Consent API, for the pixel and the server-side events; optional "Track only with consent" when no consent tool is active
 - Optional SHA-256 hashed advanced matching, debug mode, `validate_only` connection test
 - The API key can live in `wp-config.php`: `define( 'LW_PIXEL_CHATGPT_API_KEY', '...' );`
 
@@ -85,6 +85,7 @@ Lead events fire automatically when any of these forms are submitted:
 
 - **WooCommerce** — full ecommerce funnel (ViewProduct, ViewCategory, ViewCart, AddToCart, InitiateCheckout, AddPaymentInfo, Purchase) with idempotent thank-you-page Purchase
 - **LW Cookie** — granular consent-based pixel loading via `lw_cookie_is_category_allowed`
+- **WP Consent API** — consent from any cookie banner that supports it (`wp_has_consent`, `wp_listen_for_consent_change`)
 - **LW Site Manager** — managed via the Abilities API (get-options, set-options, list-pixels)
 
 ## Compliance

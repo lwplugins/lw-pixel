@@ -57,6 +57,7 @@ export function toSettings( data ) {
 			formsDetected: obj( meta.forms_detected ),
 			wooActive: !! meta.woocommerce_active,
 			lwCookieActive: !! meta.lw_cookie_active,
+			consentSource: str( meta.consent_source ) || 'none',
 			canUnfilteredHtml: !! meta.can_unfiltered_html,
 			lduModes: list( obj( meta.enums ).compliance_ldu_mode ).map( str ),
 			maxCodeBytes: Number( meta.max_code_bytes ) || 65536,

@@ -38,6 +38,48 @@
 		}
 	}
 
+	// LW Pixel category => WP Consent API category.
+	var WP_CONSENT_CATEGORY = { analytics: 'statistics', marketing: 'marketing', functional: 'functional' };
+
+	function wpConsentPrefix() {
+		return (window.consent_api && window.consent_api.cookie_prefix) || 'wp_consent';
+	}
+
+	/**
+	 * WP Consent API: a banner that supports it sets the consent type and the
+	 * per-category cookies. Without a banner the API allows everything, which
+	 * does not count as consent when the site requires it.
+	 */
+	function wpConsentAllows(category) {
+		if (typeof window.wp_has_consent !== 'function') {
+			return ! payload.consentNeeded;
+		}
+		if (payload.consentNeeded && ! (window.wp_consent_type || window.wp_fallback_consent_type)) {
+			return false;
+		}
+		return window.wp_has_consent( WP_CONSENT_CATEGORY[category] || category ) === true;
+	}
+
+	function categoryAllowed(category) {
+		if (payload.consentSource === 'wp-consent-api') {
+			return wpConsentAllows( category );
+		}
+		if (payload.consentSource === 'deny') {
+			return false;
+		}
+		return getConsentCategories()[category] === true;
+	}
+
+	/**
+	 * Whether the visitor has answered the consent question yet.
+	 */
+	function hasConsentAnswer() {
+		if (payload && payload.consentSource === 'wp-consent-api') {
+			return new RegExp( '(?:^|;\\s*)' + wpConsentPrefix() + '_(?:statistics|marketing)=' ).test( document.cookie );
+		}
+		return readConsentCookie() !== null;
+	}
+
 	/**
 	 * Whether a pixel may fire for the current visitor.
 	 * When the payload was built without client-side gating, the server already
@@ -52,7 +94,7 @@
 		if ( ! category) {
 			return true;
 		}
-		return getConsentCategories()[category] === true;
+		return categoryAllowed( category );
 	}
 
 	/**
@@ -623,7 +665,7 @@
 
 		fireQueuedEventsFor( initAllowedPixels() );
 
-		var hadAnswer = readConsentCookie() !== null;
+		var hadAnswer = hasConsentAnswer();
 		Object.keys( payload.pixels ).forEach( function (id) { lastAllowed[id] = pixelAllowed( id ); } );
 
 		(payload.custom_events || []).forEach(
@@ -639,24 +681,23 @@
 		setupAutoContactClick( auto.phone, 'tel:', 'phone' );
 		setupAutoContactClick( auto.email, 'mailto:', 'email' );
 
-		// Re-evaluate on a consent change (lw-cookie fires this): initialise any
-		// newly-allowed pixel, pass the answer to providers with a consent API,
-		// then fire the base/pending events of the newly active pixels.
-		// Auto-event listeners gate on `active` at fire time, so they start
-		// working for the pixel automatically.
-		window.addEventListener(
-			'lwCookieConsent',
-			function () {
-				var newly = initAllowedPixels();
-				if (payload.consentClient) {
-					signalConsent( hadAnswer );
-					hadAnswer = true;
-				}
-				if (newly.length) {
-					fireQueuedEventsFor( newly );
-				}
+		// Re-evaluate on a consent change (lw-cookie and the WP Consent API
+		// fire these): initialise any newly-allowed pixel, pass the answer to
+		// providers with a consent API, then fire the base/pending events of
+		// the newly active pixels. Auto-event listeners gate on `active` at
+		// fire time, so they start working for the pixel automatically.
+		var onConsentChange = function () {
+			var newly = initAllowedPixels();
+			if (payload.consentClient) {
+				signalConsent( hadAnswer );
+				hadAnswer = true;
 			}
-		);
+			if (newly.length) {
+				fireQueuedEventsFor( newly );
+			}
+		};
+		window.addEventListener( 'lwCookieConsent', onConsentChange );
+		document.addEventListener( 'wp_listen_for_consent_change', onConsentChange );
 	}
 
 	function fireMapped(mapped, params) {

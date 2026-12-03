@@ -104,14 +104,15 @@ export default function ChatGptTab( { store } ) {
 						'lw-pixel'
 					) }
 				/>
-				{ ! meta.lwCookieActive && (
-					<Callout>
-						{ __(
-							'Browser and server-side events respect the marketing consent category of LW Cookie. Without a consent plugin they are sent to every visitor.',
-							'lw-pixel'
-						) }
-					</Callout>
-				) }
+				{ 'none' === meta.consentSource &&
+					! options.consent_required && (
+						<Callout>
+							{ __(
+								'Browser and server-side events respect the marketing consent category. Without a consent tool they are sent to every visitor.',
+								'lw-pixel'
+							) }
+						</Callout>
+					) }
 			</ProviderCard>
 			<ConnectionTest
 				store={ store }

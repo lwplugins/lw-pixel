@@ -44,6 +44,25 @@ const PLUGINS = [
 ];
 
 /**
+ * Name of the consent source for the overview tile.
+ *
+ * @param {string} source Detected source.
+ * @return {string} Label.
+ */
+function consentLabel( source ) {
+	switch ( source ) {
+		case 'lw-cookie':
+			return __( 'LW Cookie', 'lw-pixel' );
+		case 'wp-consent-api':
+			return __( 'WP Consent API', 'lw-pixel' );
+		case 'filter':
+			return __( 'Consent plugin', 'lw-pixel' );
+		default:
+			return __( 'Not managed', 'lw-pixel' );
+	}
+}
+
+/**
  * Status badge of a pixel (saved state).
  *
  * @param {Object} pixel Pixel from meta.pixels.
@@ -120,15 +139,12 @@ export default function OverviewTab( { store, events } ) {
 				/>
 				<StatTile
 					label={ __( 'Consent', 'lw-pixel' ) }
-					value={
-						meta.lwCookieActive
-							? __( 'LW Cookie', 'lw-pixel' )
-							: __( 'Not managed', 'lw-pixel' )
-					}
+					value={ consentLabel( meta.consentSource ) }
 					detail={
-						meta.lwCookieActive
-							? __( 'Pixels wait for consent', 'lw-pixel' )
-							: __( 'Every pixel fires', 'lw-pixel' )
+						'none' === meta.consentSource &&
+						! saved.consent_required
+							? __( 'Every pixel fires', 'lw-pixel' )
+							: __( 'Pixels wait for consent', 'lw-pixel' )
 					}
 				/>
 				<StatTile

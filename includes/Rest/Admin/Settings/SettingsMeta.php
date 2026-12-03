@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace LightweightPlugins\Pixel\Rest\Admin\Settings;
 
 use LightweightPlugins\Pixel\Admin\Integrations;
+use LightweightPlugins\Pixel\Consent\Source;
 use LightweightPlugins\Pixel\DefaultOptions;
 use LightweightPlugins\Pixel\Options;
 
@@ -49,6 +50,7 @@ final class SettingsMeta {
 			'forms_detected'      => (object) Integrations::forms(),
 			'woocommerce_active'  => ! empty( $integrations['woocommerce'] ),
 			'lw_cookie_active'    => ! empty( $integrations['lw_cookie'] ),
+			'consent_source'      => Source::detect(),
 			'can_unfiltered_html' => current_user_can( 'unfiltered_html' ),
 			'enums'               => (object) [
 				'compliance_ldu_mode' => [ 'auto', 'force_california' ],

@@ -32,6 +32,7 @@ Errors are `WP_Error` JSON: `{ code, message, data: { status, fields? } }`.
     "forms_detected": { "form_cf7": true, "...": false },
     "woocommerce_active": true,
     "lw_cookie_active": false,
+    "consent_source": "none",
     "can_unfiltered_html": true,
     "enums": { "compliance_ldu_mode": [ "auto", "force_california" ] },
     "consent_categories": [ "marketing", "analytics", "functional" ],
@@ -81,6 +82,7 @@ Validation per key (`Settings/FieldSchema` + `Settings/ValueParser`):
 | `woo_content_id_prefix` | text, max. 64 characters |
 | `compliance_ldu_mode` | `auto` or `force_california` |
 | `consent_marketing_pixels`, `consent_analytics_pixels`, `consent_unclassified_pixels` | arrays of registered pixel IDs. After the save, a pixel may appear in only one list. Send all three when you move a pixel. |
+| `consent_required` | bool. Without LW Cookie or the WP Consent API, pixels in a consent category wait for consent (and never load without a consent tool). `meta.consent_source`: `lw-cookie`, `wp-consent-api`, `filter` or `none` |
 | `head_code`, `body_open_code`, `footer_code` | raw, max. 64 KB, trimmed, backslashes kept. **Requires `unfiltered_html`**, otherwise a field error. |
 | secrets | `null` keeps the stored value, `""` removes it, and any other string (printable ASCII, no spaces, max. 512) replaces it. A locked key is a field error. |
 | removed in 1.3.0: `debug_mode`, `gads_remarketing`, `pinterest_em_enabled`, `consent_mode` | rejected as unknown |

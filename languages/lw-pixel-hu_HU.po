@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LW Pixel\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/lw-pixel\n"
-"POT-Creation-Date: 2026-11-26T10:33:25+00:00\n"
+"POT-Creation-Date: 2026-12-03T13:32:15+00:00\n"
 "Language: hu_HU\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -474,7 +474,9 @@ msgstr "Egy sor legfeljebb %d karakter hosszú lehet."
 #, php-format
 msgid ""
 "Write each line as EventName=label, e.g. Lead=AbC123. This line is not: %s"
-msgstr "Minden sort EseményNév=címke alakban írj, pl. Lead=AbC123. Ez a sor nem ilyen: %s"
+msgstr ""
+"Minden sort EseményNév=címke alakban írj, pl. Lead=AbC123. Ez a sor nem "
+"ilyen: %s"
 
 #: includes/Rest/Admin/Settings/ValueParser.php:275
 msgid "Must be a list of pixel IDs."
@@ -1025,6 +1027,50 @@ msgstr "A kapcsolat nem sikerült"
 msgid "(HTTP %d)"
 msgstr "(HTTP %d)"
 
+#: build/index.js:4
+msgid ""
+"LW Cookie is active: every pixel waits until the visitor accepts its "
+"category, also on cached pages."
+msgstr ""
+"Az LW Cookie aktív: minden pixel megvárja, hogy a látogató elfogadja a "
+"kategóriáját, gyorsítótárazott oldalakon is."
+
+#: build/index.js:4
+msgid ""
+"WP Consent API detected: pixels follow the consent your cookie banner "
+"reports through it, also on cached pages. Your banner must support the WP "
+"Consent API."
+msgstr ""
+"WP Consent API észlelve: a pixelek azt a hozzájárulást követik, amelyet a "
+"sütibannered ezen keresztül jelez, gyorsítótárazott oldalakon is. A "
+"bannerednek támogatnia kell a WP Consent API-t."
+
+#: build/index.js:4
+msgid ""
+"A consent plugin decides through the lw_pixel_is_category_allowed filter."
+msgstr ""
+"Egy hozzájárulás-kezelő bővítmény dönt a lw_pixel_is_category_allowed szűrőn "
+"keresztül."
+
+#: build/index.js:4
+msgid ""
+"No consent tool detected and \"Track only with consent\" is on: pixels in a "
+"consent category do not load at all."
+msgstr ""
+"Nincs hozzájárulás-kezelő, és be van kapcsolva a „Mérés csak "
+"hozzájárulással”: a hozzájárulási kategóriába tartozó pixelek egyáltalán nem "
+"töltődnek be."
+
+#: build/index.js:4
+msgid ""
+"No consent tool detected: every pixel fires for every visitor. Use LW Cookie "
+"or a cookie banner that supports the WP Consent API, or turn on \"Track only "
+"with consent\"."
+msgstr ""
+"Nincs hozzájárulás-kezelő: minden pixel minden látogatónál elindul. Használd "
+"az LW Cookie-t vagy egy WP Consent API-t támogató sütibannert, vagy kapcsold "
+"be a „Mérés csak hozzájárulással” beállítást."
+
 #. translators: %s: CSS selector.
 #: build/index.js:6
 msgid "Click on %s"
@@ -1248,6 +1294,22 @@ msgstr "(aktív)"
 msgid "(not active)"
 msgstr "(nem aktív)"
 
+#: build/index.js:12
+msgid "LW Cookie"
+msgstr "LW Cookie"
+
+#: build/index.js:12
+msgid "WP Consent API"
+msgstr "WP Consent API"
+
+#: build/index.js:12
+msgid "Consent plugin"
+msgstr "Hozzájárulás-kezelő"
+
+#: build/index.js:12
+msgid "Not managed"
+msgstr "Nincs kezelve"
+
 #: build/index.js:12 build/index.js:15
 msgid "ID missing"
 msgstr "Hiányzik az azonosító"
@@ -1405,14 +1467,6 @@ msgstr "Szerveroldali"
 #: build/index.js:14
 msgid "Conversions sent from your server"
 msgstr "A szerveredről küldött konverziók"
-
-#: build/index.js:14
-msgid "LW Cookie"
-msgstr "LW Cookie"
-
-#: build/index.js:14
-msgid "Not managed"
-msgstr "Nincs kezelve"
 
 #: build/index.js:14
 msgid "Pixels wait for consent"
@@ -1627,7 +1681,11 @@ msgid ""
 "conversion action. E.g. Lead=AbC123 (form submissions and thank-you pages), "
 "Contact=XyZ789 (phone and email clicks), or the name of a custom event. A "
 "custom event with a value sends its value too."
-msgstr "Soronként egy esemény EseményNév=címke alakban, a Google Ads konverziós művelet címkéjével. Pl. Lead=AbC123 (űrlapküldés és köszönőoldal), Contact=XyZ789 (telefon- és e-mail-kattintás), vagy egy egyéni esemény neve. Az értékkel rendelkező egyéni esemény az értékét is elküldi."
+msgstr ""
+"Soronként egy esemény EseményNév=címke alakban, a Google Ads konverziós "
+"művelet címkéjével. Pl. Lead=AbC123 (űrlapküldés és köszönőoldal), "
+"Contact=XyZ789 (telefon- és e-mail-kattintás), vagy egy egyéni esemény neve. "
+"Az értékkel rendelkező egyéni esemény az értékét is elküldi."
 
 #: build/index.js:15
 msgid "Consent Mode v2"
@@ -1635,7 +1693,9 @@ msgstr "Consent Mode v2"
 
 #: build/index.js:15
 msgid "For GA4 and Google Ads, when LW Cookie's Google Consent Mode is on."
-msgstr "GA4-hez és Google Adshez, ha az LW Cookie-ban be van kapcsolva a Google Consent Mode."
+msgstr ""
+"GA4-hez és Google Adshez, ha az LW Cookie-ban be van kapcsolva a Google "
+"Consent Mode."
 
 #: build/index.js:15
 msgid "Load the Google tag before consent"
@@ -1647,7 +1707,11 @@ msgid ""
 "checks find it. Until the visitor consents, Consent Mode keeps it cookieless "
 "and LW Pixel sends no events. Only takes effect when Google Consent Mode is "
 "on in LW Cookie."
-msgstr "A Google-címke (gtag.js) minden látogatónál betöltődik, így a Google Ads és a címkeellenőrzők megtalálják. Amíg a látogató nem járul hozzá, a Consent Mode miatt nem ír sütit, és az LW Pixel nem küld eseményt. Csak akkor hat, ha az LW Cookie-ban be van kapcsolva a Google Consent Mode."
+msgstr ""
+"A Google-címke (gtag.js) minden látogatónál betöltődik, így a Google Ads és "
+"a címkeellenőrzők megtalálják. Amíg a látogató nem járul hozzá, a Consent "
+"Mode miatt nem ír sütit, és az LW Pixel nem küld eseményt. Csak akkor hat, "
+"ha az LW Cookie-ban be van kapcsolva a Google Consent Mode."
 
 #: build/index.js:15
 msgid "Container ID missing"
@@ -1771,12 +1835,11 @@ msgstr ""
 
 #: build/index.js:15
 msgid ""
-"Browser and server-side events respect the marketing consent category of LW "
-"Cookie. Without a consent plugin they are sent to every visitor."
+"Browser and server-side events respect the marketing consent category. "
+"Without a consent tool they are sent to every visitor."
 msgstr ""
-"A böngészős és a szerveroldali események is figyelembe veszik az LW Cookie "
-"marketing hozzájárulási kategóriáját. Hozzájáruláskezelő bővítmény nélkül "
-"minden látogatónál elküldődnek."
+"A böngészős és a szerveroldali események követik a marketing hozzájárulási "
+"kategóriát. Hozzájárulás-kezelő nélkül minden látogatónál elmennek."
 
 #: build/index.js:15
 msgid ""
@@ -2173,21 +2236,31 @@ msgid "Functional"
 msgstr "Funkcionális"
 
 #: build/index.js:17
-msgid ""
-"LW Cookie is active: every pixel waits until the visitor accepts its "
-"category, also on cached pages."
-msgstr ""
-"Az LW Cookie aktív: minden pixel megvárja, hogy a látogató elfogadja a "
-"kategóriáját, gyorsítótárazott oldalakon is."
+msgid "Without a consent banner"
+msgstr "Sütibanner nélkül"
 
 #: build/index.js:17
 msgid ""
-"No consent plugin detected. Without LW Cookie (or a consent plugin that uses "
-"the lw_pixel_is_category_allowed filter) every pixel fires for every visitor."
+"Applies when neither LW Cookie nor a banner that supports the WP Consent API "
+"is active."
 msgstr ""
-"Nem észlelhető hozzájáruláskezelő bővítmény. LW Cookie (vagy az "
-"lw_pixel_is_category_allowed szűrőt használó hozzájáruláskezelő) nélkül "
-"minden pixel minden látogatónál lefut."
+"Akkor érvényes, ha sem az LW Cookie, sem WP Consent API-t támogató banner "
+"nem aktív."
+
+#: build/index.js:17
+msgid "Track only with consent"
+msgstr "Mérés csak hozzájárulással"
+
+#: build/index.js:17
+msgid ""
+"Pixels in the marketing, analytics and functional categories do not load "
+"until a consent tool reports the visitor’s consent. Without a consent tool "
+"they never load, so only turn this on together with a consent banner."
+msgstr ""
+"A marketing, analitikai és funkcionális kategóriájú pixelek addig nem "
+"töltődnek be, amíg egy hozzájárulás-kezelő nem jelzi a látogató "
+"hozzájárulását. Hozzájárulás-kezelő nélkül soha nem töltődnek be, ezért csak "
+"sütibannerrel együtt kapcsold be."
 
 #: build/index.js:17
 msgid "Consent categories"
@@ -2318,6 +2391,23 @@ msgstr "A </body> előtt"
 #: build/index.js:17
 msgid "Settings saved."
 msgstr "Beállítások elmentve."
+
+#~ msgid ""
+#~ "Browser and server-side events respect the marketing consent category of "
+#~ "LW Cookie. Without a consent plugin they are sent to every visitor."
+#~ msgstr ""
+#~ "A böngészős és a szerveroldali események is figyelembe veszik az LW "
+#~ "Cookie marketing hozzájárulási kategóriáját. Hozzájáruláskezelő bővítmény "
+#~ "nélkül minden látogatónál elküldődnek."
+
+#~ msgid ""
+#~ "No consent plugin detected. Without LW Cookie (or a consent plugin that "
+#~ "uses the lw_pixel_is_category_allowed filter) every pixel fires for every "
+#~ "visitor."
+#~ msgstr ""
+#~ "Nem észlelhető hozzájáruláskezelő bővítmény. LW Cookie (vagy az "
+#~ "lw_pixel_is_category_allowed szűrőt használó hozzájáruláskezelő) nélkül "
+#~ "minden pixel minden látogatónál lefut."
 
 #~ msgid ""
 #~ "Adds the Meta data_processing_options block to CAPI events for California "

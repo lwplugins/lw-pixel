@@ -12,7 +12,66 @@ import FieldErrors from '../components/FieldErrors';
 import Section from '../components/Section';
 import SettingRow from '../components/SettingRow';
 import StatusBadge from '../components/StatusBadge';
+import { OptionSwitch, SwitchList } from '../components/Switches';
 import { CONSENT_LISTS, categoryOf, withCategory } from '../data/consent';
+
+/**
+ * What the detected consent source means for the pixels.
+ *
+ * @param {Object}  props
+ * @param {string}  props.source   Detected source (lw-cookie, wp-consent-api, filter, none).
+ * @param {boolean} props.required Whether "Track only with consent" is on.
+ */
+function ConsentSourceCallout( { source, required } ) {
+	if ( 'lw-cookie' === source ) {
+		return (
+			<Callout>
+				{ __(
+					'LW Cookie is active: every pixel waits until the visitor accepts its category, also on cached pages.',
+					'lw-pixel'
+				) }
+			</Callout>
+		);
+	}
+	if ( 'wp-consent-api' === source ) {
+		return (
+			<Callout>
+				{ __(
+					'WP Consent API detected: pixels follow the consent your cookie banner reports through it, also on cached pages. Your banner must support the WP Consent API.',
+					'lw-pixel'
+				) }
+			</Callout>
+		);
+	}
+	if ( 'filter' === source ) {
+		return (
+			<Callout>
+				{ __(
+					'A consent plugin decides through the lw_pixel_is_category_allowed filter.',
+					'lw-pixel'
+				) }
+			</Callout>
+		);
+	}
+	if ( required ) {
+		return (
+			<Callout tone="warning">
+				{ __(
+					'No consent tool detected and "Track only with consent" is on: pixels in a consent category do not load at all.',
+					'lw-pixel'
+				) }
+			</Callout>
+		);
+	}
+	return (
+		<Callout tone="warning">
+			{ __(
+				'No consent tool detected: every pixel fires for every visitor. Use LW Cookie or a cookie banner that supports the WP Consent API, or turn on "Track only with consent".',
+				'lw-pixel'
+			) }
+		</Callout>
+	);
+}
 
 /**
  * Consent: which LW Cookie category each pixel waits for (stored as the
@@ -34,21 +93,29 @@ export default function ConsentTab( { store } ) {
 
 	return (
 		<>
-			{ meta.lwCookieActive ? (
-				<Callout>
-					{ __(
-						'LW Cookie is active: every pixel waits until the visitor accepts its category, also on cached pages.',
-						'lw-pixel'
-					) }
-				</Callout>
-			) : (
-				<Callout tone="warning">
-					{ __(
-						'No consent plugin detected. Without LW Cookie (or a consent plugin that uses the lw_pixel_is_category_allowed filter) every pixel fires for every visitor.',
-						'lw-pixel'
-					) }
-				</Callout>
-			) }
+			<ConsentSourceCallout
+				source={ meta.consentSource }
+				required={ !! options.consent_required }
+			/>
+			<Section
+				title={ __( 'Without a consent banner', 'lw-pixel' ) }
+				description={ __(
+					'Applies when neither LW Cookie nor a banner that supports the WP Consent API is active.',
+					'lw-pixel'
+				) }
+			>
+				<SwitchList>
+					<OptionSwitch
+						store={ store }
+						name="consent_required"
+						title={ __( 'Track only with consent', 'lw-pixel' ) }
+						help={ __(
+							'Pixels in the marketing, analytics and functional categories do not load until a consent tool reports the visitor’s consent. Without a consent tool they never load, so only turn this on together with a consent banner.',
+							'lw-pixel'
+						) }
+					/>
+				</SwitchList>
+			</Section>
 			<Section
 				title={ __( 'Consent categories', 'lw-pixel' ) }
 				description={ __(

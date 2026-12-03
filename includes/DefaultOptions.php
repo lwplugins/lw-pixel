@@ -190,6 +190,7 @@ final class DefaultOptions {
 			'consent_marketing_pixels'    => [ 'fb', 'tiktok', 'pinterest', 'gads', 'reddit', 'snapchat', 'x', 'chatgpt', 'barion' ],
 			'consent_analytics_pixels'    => [ 'ga4', 'bing' ],
 			'consent_unclassified_pixels' => [ 'gtm' ],
+			'consent_required'            => false,
 		];
 	}
 

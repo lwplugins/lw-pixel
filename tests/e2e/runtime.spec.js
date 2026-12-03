@@ -235,3 +235,61 @@ test( 'without the Consent Mode option the Google tag waits for consent', async 
 	expect( await gtagScripts( page ) ).toEqual( [] );
 	expect( ( await queuedCalls( page ) ).ga4 ).toEqual( [] );
 } );
+
+/**
+ * Minimal WP Consent API (assets/js/wp-consent-api.js of the plugin): no
+ * consent type = no banner, everything allowed; otherwise a category is
+ * allowed when its wp_consent_<category> cookie is "allow".
+ */
+function wpConsentApi( consentType ) {
+	return 'window.consent_api={cookie_prefix:"wp_consent",consent_type:""};' +
+		( consentType ? 'window.wp_consent_type=' + JSON.stringify( consentType ) + ';' : '' ) +
+		'window.wp_has_consent=function(c){var t=window.wp_consent_type||"";if(!t){return true;}' +
+		'var m=document.cookie.match(new RegExp("(?:^|;\\\\s*)wp_consent_"+c+"=([^;]+)"));return !!m&&m[1]==="allow";};' +
+		'window.wp_set_consent=function(c,v){document.cookie="wp_consent_"+c+"="+v+"; path=/";' +
+		'var d={};d[c]=v;document.dispatchEvent(new CustomEvent("wp_listen_for_consent_change",{detail:d}));};';
+}
+
+const WP_GATED = {
+	pixels: { reddit: PIXELS.reddit, ga4: PIXELS.ga4 },
+	consentClient: true,
+	consentSource: 'wp-consent-api',
+	categories: { reddit: 'marketing', ga4: 'analytics' },
+};
+
+test( 'WP Consent API: pixels wait for the banner, then send one page view each (#38)', async ( { page } ) => {
+	const warnings = await load( page, payload( WP_GATED ), wpConsentApi( 'optin' ) );
+
+	expect( warnings ).toEqual( [] );
+	expect( await page.evaluate( () => typeof window.rdt ) ).toBe( 'undefined' );
+	expect( await page.evaluate( () => typeof window.gtag ) ).toBe( 'undefined' );
+
+	await page.evaluate( () => window.wp_set_consent( 'statistics', 'allow' ) );
+	let views = pageViews( await queuedCalls( page ) );
+	expect( [ views.reddit, views.ga4 ] ).toEqual( [ 0, 1 ] );
+
+	await page.evaluate( () => window.wp_set_consent( 'marketing', 'allow' ) );
+	views = pageViews( await queuedCalls( page ) );
+	expect( [ views.reddit, views.ga4 ] ).toEqual( [ 1, 1 ] );
+} );
+
+test( 'WP Consent API without a banner: no tracking when consent is required (#38)', async ( { page } ) => {
+	await load( page, payload( Object.assign( {}, WP_GATED, { consentNeeded: true } ) ), wpConsentApi( '' ) );
+
+	expect( await page.evaluate( () => typeof window.rdt ) ).toBe( 'undefined' );
+	expect( await page.evaluate( () => typeof window.gtag ) ).toBe( 'undefined' );
+} );
+
+test( 'No consent tool, consent required: gated pixels never load, ungated ones do (#38)', async ( { page } ) => {
+	const warnings = await load( page, payload( {
+		pixels: { reddit: PIXELS.reddit, fb: PIXELS.fb },
+		consentClient: true,
+		consentSource: 'deny',
+		consentNeeded: true,
+		categories: { reddit: 'marketing' },
+	} ) );
+
+	expect( warnings ).toEqual( [] );
+	expect( await page.evaluate( () => typeof window.rdt ) ).toBe( 'undefined' );
+	expect( pageViews( await queuedCalls( page ) ).fb ).toBe( 1 );
+} );

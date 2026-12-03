@@ -1,6 +1,6 @@
 <?php
 /**
- * Consent manager — bridges to LW Cookie or filters.
+ * Consent manager — bridges to LW Cookie, the WP Consent API or filters.
  *
  * @package LightweightPlugins\Pixel
  */
@@ -25,6 +25,13 @@ final class Manager {
 	 * @var array<string, string>|null
 	 */
 	private ?array $pixel_categories = null;
+
+	/**
+	 * Detected consent source (cached).
+	 *
+	 * @var string|null
+	 */
+	private ?string $source = null;
 
 	/**
 	 * Whether a pixel id is allowed to fire.
@@ -53,17 +60,61 @@ final class Manager {
 			return true;
 		}
 
-		// LW Cookie integration — consume the lw-cookie hook directly.
-		if ( has_filter( 'lw_cookie_is_category_allowed' ) ) {
-			return (bool) apply_filters( 'lw_cookie_is_category_allowed', false, $category ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- third-party (lw-cookie) hook.
+		switch ( $this->source() ) {
+			case Source::LW_COOKIE:
+				return (bool) apply_filters( 'lw_cookie_is_category_allowed', false, $category ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- third-party (lw-cookie) hook.
+			case Source::WP_CONSENT_API:
+				return WpConsentApi::is_allowed( $category, $this->requires_consent() );
 		}
 
-		// Generic filter for other consent plugins.
-		return (bool) apply_filters( 'lw_pixel_is_category_allowed', true, $category );
+		// Generic filter for other consent plugins; without one, the
+		// "Track only with consent" option decides.
+		return (bool) apply_filters( 'lw_pixel_is_category_allowed', ! $this->requires_consent(), $category );
+	}
+
+	/**
+	 * The consent source (Source::* constant), detected once.
+	 *
+	 * @return string
+	 */
+	public function source(): string {
+		if ( null === $this->source ) {
+			$this->source = Source::detect();
+		}
+
+		return $this->source;
+	}
+
+	/**
+	 * Whether pixels must wait for consent even without a consent tool.
+	 *
+	 * @return bool
+	 */
+	public function requires_consent(): bool {
+		return (bool) Options::get( 'consent_required' );
+	}
+
+	/**
+	 * The source runtime.js reads consent from: lw-cookie, wp-consent-api,
+	 * deny (no consent tool, consent required) or '' (server decided).
+	 *
+	 * @return string
+	 */
+	public function client_source(): string {
+		$source = $this->source();
+
+		if ( Source::LW_COOKIE === $source || Source::WP_CONSENT_API === $source ) {
+			return $source;
+		}
+
+		return ( Source::NONE === $source && $this->requires_consent() ) ? 'deny' : '';
 	}
 
 	/**
 	 * Whether consent can be evaluated CLIENT-SIDE (cache-safe).
+	 *
+	 * The WP Consent API keeps consent in JS-readable cookies too, and with
+	 * no consent tool but consent required every gated pixel waits.
 	 *
 	 * LW Cookie publishes the visitor's consent in a JS-readable cookie
 	 * (`lw_cookie_consent`) and fires a `lwCookieConsent` event, so runtime.js
@@ -76,7 +127,7 @@ final class Manager {
 	 * @return bool
 	 */
 	public function has_client_gating(): bool {
-		return false !== has_filter( 'lw_cookie_is_category_allowed' );
+		return '' !== $this->client_source();
 	}
 
 	/**

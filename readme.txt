@@ -4,7 +4,7 @@ Tags: pixel, conversion tracking, chatgpt ads, facebook, google analytics
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.5.5
+Stable tag: 1.5.6
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,7 +21,7 @@ Measure the results of your ChatGPT Ads campaigns with the official measurement 
 * Browser pixel and server-side Conversions API, deduplicated with a shared event ID
 * WooCommerce: product views, add to cart, checkout started and orders (sent once per order, amounts in the currency's minor units)
 * Form submissions as leads, signups as registrations, page views, and your own custom events
-* Consent-aware: fires only after the visitor accepts marketing cookies (LW Cookie)
+* Consent-aware: fires only after the visitor accepts marketing cookies (LW Cookie or a cookie banner that supports the WP Consent API)
 * Optional hashed advanced matching, debug mode and a one-click connection test
 
 **Features:**
@@ -73,7 +73,7 @@ Yes. LW Pixel auto-detects WooCommerce and fires ecommerce events.
 
 = Is it GDPR-compliant? =
 
-Yes. It integrates with LW Cookie and any plugin that exposes the `lw_cookie_is_category_allowed` filter. Server-side events respect the same consent: nothing is sent for a provider the visitor did not allow.
+Yes. It integrates with LW Cookie, with cookie banners that support the WP Consent API, and with any plugin that hooks the `lw_pixel_is_category_allowed` filter. Server-side events respect the same consent: nothing is sent for a provider the visitor did not allow. Without any of these every pixel fires, unless you turn on "Track only with consent" on the Consent tab.
 
 = Can I use server-side events? =
 
@@ -93,6 +93,10 @@ The browser and the server copy of an event share one event ID, so each platform
 3. Event configuration
 
 == Changelog ==
+
+= 1.5.6 =
+* New: Consent works with cookie banners that support the WP Consent API, not only LW Cookie: pixels and server-side events follow the consent the banner reports, also on cached pages. Before, without LW Cookie every pixel fired for every visitor (#38).
+* New: Consent tab: **Track only with consent**. Without LW Cookie or a WP Consent API banner, pixels in a consent category do not load at all. Off by default, so sites without a consent banner keep tracking (#38).
 
 = 1.5.5 =
 * New: Google Ads: **Other conversions** sends a Google Ads conversion for events other than the purchase, one `EventName=label` per line: form submissions and thank-you pages (`Lead`), phone and email clicks (`Contact`) or a custom event, which also sends its value (#28).
