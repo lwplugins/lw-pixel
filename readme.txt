@@ -2,9 +2,9 @@
 Contributors: lwplugins
 Tags: pixel, conversion tracking, chatgpt ads, facebook, google analytics
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.5.6
+Stable tag: 1.5.7
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,10 @@ The browser and the server copy of an event share one event ID, so each platform
 3. Event configuration
 
 == Changelog ==
+
+= 1.5.7 =
+* Update: Tested up to WordPress 7.2.
+* Update: Development dependencies updated for open security advisories (build and test tooling only; the plugin code and the admin build are unchanged).
 
 = 1.5.6 =
 * New: Consent works with cookie banners that support the WP Consent API, not only LW Cookie: pixels and server-side events follow the consent the banner reports, also on cached pages. Before, without LW Cookie every pixel fired for every visitor (#38).
